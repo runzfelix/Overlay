@@ -11,13 +11,14 @@
   #vdoWrapper { position: absolute; top: 50%; left: 50%; width: 100vh; height: 100vw; transform-origin: center center; z-index: 1; }
   #vdoFrame { width: 100%; height: 100%; border: none; pointer-events: none; }
   #seFrame { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; border: none; pointer-events: none; z-index: 2; }
+  #srFrame { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; border: none; pointer-events: none; z-index: 3; }
   #dragSurface { position: absolute; inset: 0; z-index: 5; touch-action: none; border: 3px dashed rgba(0, 230, 118, 0.45); }
   #dragSurface.hidden { display: none; }
-  #topBar { position: fixed; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 8px; z-index: 99999; }
-  .pill-btn { background: rgba(18, 20, 26, 0.92); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 600; }
+  #topBar { position: fixed; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 99999; }
+  .pill-btn { background: rgba(18, 20, 26, 0.92); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 600; }
   .pill-btn.active { border-color: #00e676; color: #00e676; }
   .pill-btn.copy { background: #00e676; color: #000; border-color: #00e676; font-weight: 700; }
-  .panel { display: none; position: fixed; top: 58px; left: 12px; width: 320px; max-height: calc(100vh - 75px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgba(18, 20, 26, 0.95); color: #fff; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); z-index: 99998; font-size: 12px; }
+  .panel { display: none; position: fixed; top: 56px; left: 12px; width: 320px; max-height: calc(100vh - 70px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgba(18, 20, 26, 0.95); color: #fff; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); z-index: 99998; font-size: 12px; }
   .panel.open { display: block; }
   .sec { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
   .sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
@@ -39,18 +40,21 @@
 <div id="stage">
   <div id="vdoWrapper"><iframe id="vdoFrame" allow="autoplay; camera; microphone; display-capture; fullscreen"></iframe></div>
   <iframe id="seFrame" allow="autoplay; encrypted-media; fullscreen"></iframe>
+  <iframe id="srFrame" allow="autoplay; encrypted-media; fullscreen"></iframe>
   <div id="dragSurface"></div>
 </div>
 
 <div id="topBar">
-  <button class="pill-btn active" id="btnIpadMenu">📱 iPad-Menü</button>
-  <button class="pill-btn" id="btnSeMenu">🎨 SE-Menü</button>
-  <button class="pill-btn copy" id="copyLiveBtn">🔗 Stream-Link kopieren</button>
+  <button class="pill-btn active" id="btnIpadMenu">📱 iPad</button>
+  <button class="pill-btn" id="btnSeMenu">🎨 Overlay 1</button>
+  <button class="pill-btn" id="btnSrMenu">🎵 Overlay 2 (SR)</button>
+  <button class="pill-btn copy" id="copyLiveBtn">🔗 Link kopieren</button>
 </div>
 
+<!-- MENÜ 1: IPAD -->
 <div class="panel open" id="ipadMenu">
   <div class="sec">
-    <div class="title">VDO.Ninja Link (iPad)</div>
+    <div class="title">1. VDO.Ninja Link (iPad)</div>
     <input type="text" id="vdoUrl" value="https://vdo.ninja">
     <button class="btn primary full" id="loadVdoBtn">iPad-Bild neu laden</button>
   </div>
@@ -75,100 +79,142 @@
   </div>
 </div>
 
+<!-- MENÜ 2: HAUPT-OVERLAY -->
 <div class="panel" id="seMenu">
   <div class="sec">
-    <div class="title">StreamElements Overlay Link</div>
+    <div class="title">2. StreamElements Haupt-Overlay</div>
     <input type="text" id="seUrl" value="https://streamelements.com">
-    <button class="btn primary full" id="loadSeBtn">Overlay neu laden</button>
+    <button class="btn primary full" id="loadSeBtn">Overlay 1 neu laden</button>
   </div>
   <div class="sec">
-    <div class="title">Overlay Größe & Position</div>
-    <div class="row"><div class="row-top"><span>Overlay Zoom</span><span class="val" id="seScaleVal">60%</span></div><div class="s-box"><button class="s-btn" onclick="step('seScale',-1)">-</button><input type="range" id="seScale" min="30" max="120" step="0.5" value="60"><button class="s-btn" onclick="step('seScale',1)">+</button></div></div>
-    <div class="row"><div class="row-top"><span>Overlay Links / Rechts</span><span class="val" id="seXVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('seX',-5)">-</button><input type="range" id="seX" min="-500" max="500" value="0"><button class="s-btn" onclick="step('seX',5)">+</button></div></div>
-    <div class="row"><div class="row-top"><span>Overlay Oben / Unten</span><span class="val" id="seYVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('seY',-5)">-</button><input type="range" id="seY" min="-500" max="500" value="0"><button class="s-btn" onclick="step('seY',5)">+</button></div></div>
-    <button class="btn full" id="autoFitBtn">Automatisch an iPad anpassen</button>
+    <div class="title">Größe & Position</div>
+    <div class="row"><div class="row-top"><span>Zoom</span><span class="val" id="seScaleVal">60%</span></div><div class="s-box"><button class="s-btn" onclick="step('seScale',-1)">-</button><input type="range" id="seScale" min="30" max="120" step="0.5" value="60"><button class="s-btn" onclick="step('seScale',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Links / Rechts</span><span class="val" id="seXVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('seX',-5)">-</button><input type="range" id="seX" min="-500" max="500" value="0"><button class="s-btn" onclick="step('seX',5)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Oben / Unten</span><span class="val" id="seYVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('seY',-5)">-</button><input type="range" id="seY" min="-500" max="500" value="0"><button class="s-btn" onclick="step('seY',5)">+</button></div></div>
+    <button class="btn full" id="autoFitBtn">An Bildschirm anpassen</button>
   </div>
   <div class="sec">
-    <div class="title">Ebenen & Songrequest-Ton</div>
     <button class="btn full" id="layerBtn">Ebene: Overlay OBEN</button>
-    <button class="btn full" id="seClickBtn">SE-Klicks: AUS</button>
+    <button class="btn full" id="seClickBtn">Klicks auf Overlay 1: AUS</button>
+  </div>
+</div>
+
+<!-- MENÜ 3: SONGREQUEST / 3. LINK -->
+<div class="panel" id="srMenu">
+  <div class="sec">
+    <div class="title">3. Songrequest / Extra-Overlay Link</div>
+    <input type="text" id="srUrl" placeholder="Hier deinen 3. Link einfügen...">
+    <button class="btn primary full" id="loadSrBtn">Songrequest-Link laden</button>
+  </div>
+  <div class="sec">
+    <div class="title">Größe & Position (Overlay 2)</div>
+    <div class="row"><div class="row-top"><span>Zoom</span><span class="val" id="srScaleVal">60%</span></div><div class="s-box"><button class="s-btn" onclick="step('srScale',-1)">-</button><input type="range" id="srScale" min="20" max="150" step="0.5" value="60"><button class="s-btn" onclick="step('srScale',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Links / Rechts</span><span class="val" id="srXVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('srX',-5)">-</button><input type="range" id="srX" min="-800" max="800" value="0"><button class="s-btn" onclick="step('srX',5)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Oben / Unten</span><span class="val" id="srYVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('srY',-5)">-</button><input type="range" id="srY" min="-800" max="800" value="0"><button class="s-btn" onclick="step('srY',5)">+</button></div></div>
+    <button class="btn full" id="autoFitSrBtn">An Bildschirm anpassen</button>
+  </div>
+  <div class="sec">
+    <button class="btn full" id="srClickBtn">Klicks auf Songrequest: AUS</button>
   </div>
 </div>
 <script>
   const DEFAULT_VDO = "https://vdo.ninja";
   const DEFAULT_SE = "https://streamelements.com";
 
-  const ipadMenu = document.getElementById('ipadMenu'), seMenu = document.getElementById('seMenu');
-  const btnIpadMenu = document.getElementById('btnIpadMenu'), btnSeMenu = document.getElementById('btnSeMenu');
+  const ipadMenu = document.getElementById('ipadMenu');
+  const seMenu = document.getElementById('seMenu');
+  const srMenu = document.getElementById('srMenu');
+  const btnIpadMenu = document.getElementById('btnIpadMenu');
+  const btnSeMenu = document.getElementById('btnSeMenu');
+  const btnSrMenu = document.getElementById('btnSrMenu');
   const dragSurface = document.getElementById('dragSurface');
-  const vdoWrapper = document.getElementById('vdoWrapper'), vdoFrame = document.getElementById('vdoFrame'), seFrame = document.getElementById('seFrame');
-  const layerBtn = document.getElementById('layerBtn'), seClickBtn = document.getElementById('seClickBtn');
+  const vdoWrapper = document.getElementById('vdoWrapper');
+  const vdoFrame = document.getElementById('vdoFrame');
+  const seFrame = document.getElementById('seFrame');
+  const srFrame = document.getElementById('srFrame');
+  const layerBtn = document.getElementById('layerBtn');
+  const seClickBtn = document.getElementById('seClickBtn');
+  const srClickBtn = document.getElementById('srClickBtn');
 
-  const ids = ['seScale','seX','seY','scale','posX','posY','cTop','cRight','cBottom','cLeft'];
-  let rot = -90, ovTop = true, seClick = false, saveTimer = null;
+  const ids = ['seScale','seX','seY','srScale','srX','srY','scale','posX','posY','cTop','cRight','cBottom','cLeft'];
+  let rot = -90, ovTop = true, seClick = false, srClick = false, saveTimer = null;
 
-  function calcAutoSeScale() {
+  function calcAutoScale() {
     return Math.round(Math.min(window.innerWidth / 1920, window.innerHeight / 1080) * 1000) / 10;
   }
 
   function updateDragSurface() {
-    const anyMenuOpen = ipadMenu.classList.contains('open') || seMenu.classList.contains('open');
-    dragSurface.classList.toggle('hidden', !anyMenuOpen || seClick);
+    const anyOpen = ipadMenu.classList.contains('open') || seMenu.classList.contains('open') || srMenu.classList.contains('open');
+    dragSurface.classList.toggle('hidden', !anyOpen || seClick || srClick);
   }
 
-  btnIpadMenu.onclick = () => {
-    const isOpen = ipadMenu.classList.contains('open');
-    ipadMenu.classList.toggle('open', !isOpen);
-    seMenu.classList.remove('open');
-    btnIpadMenu.classList.toggle('active', !isOpen);
-    btnSeMenu.classList.remove('active');
+  function openTab(menu, btn) {
+    const isOpen = menu.classList.contains('open');
+    [ipadMenu, seMenu, srMenu].forEach(m => m.classList.remove('open'));
+    [btnIpadMenu, btnSeMenu, btnSrMenu].forEach(b => b.classList.remove('active'));
+    if (!isOpen) { menu.classList.add('open'); btn.classList.add('active'); }
     updateDragSurface();
-  };
+  }
 
-  btnSeMenu.onclick = () => {
-    const isOpen = seMenu.classList.contains('open');
-    seMenu.classList.toggle('open', !isOpen);
-    ipadMenu.classList.remove('open');
-    btnSeMenu.classList.toggle('active', !isOpen);
-    btnIpadMenu.classList.remove('active');
-    updateDragSurface();
-  };
+  btnIpadMenu.onclick = () => openTab(ipadMenu, btnIpadMenu);
+  btnSeMenu.onclick = () => openTab(seMenu, btnSeMenu);
+  btnSrMenu.onclick = () => openTab(srMenu, btnSrMenu);
 
   document.getElementById('copyLiveBtn').onclick = () => {
     const p = new URLSearchParams();
     p.set('live', '1');
     p.set('vdo', document.getElementById('vdoUrl').value.trim());
     p.set('se', document.getElementById('seUrl').value.trim());
+    p.set('sr', document.getElementById('srUrl').value.trim());
     p.set('rot', rot);
     p.set('ovTop', ovTop ? '1' : '0');
     ids.forEach(id => p.set(id, document.getElementById(id).value));
     const shareUrl = window.location.origin + window.location.pathname + '?' + p.toString();
     navigator.clipboard.writeText(shareUrl).then(() => {
       const btn = document.getElementById('copyLiveBtn');
-      btn.textContent = '✅ Link kopiert!';
-      setTimeout(() => btn.textContent = '🔗 Stream-Link kopieren', 2500);
+      btn.textContent = '✅ Kopiert!';
+      setTimeout(() => btn.textContent = '🔗 Link kopieren', 2500);
     });
   };
 
   document.getElementById('autoFitBtn').onclick = () => {
-    document.getElementById('seScale').value = calcAutoSeScale();
-    document.getElementById('seX').value = 0;
-    document.getElementById('seY').value = 0;
-    update();
+    document.getElementById('seScale').value = calcAutoScale();
+    document.getElementById('seX').value = 0; document.getElementById('seY').value = 0; update();
+  };
+
+  document.getElementById('autoFitSrBtn').onclick = () => {
+    document.getElementById('srScale').value = calcAutoScale();
+    document.getElementById('srX').value = 0; document.getElementById('srY').value = 0; update();
   };
 
   seClickBtn.onclick = () => {
     seClick = !seClick;
+    if (seClick) {
+      srClick = false; srFrame.style.pointerEvents = 'none';
+      srClickBtn.textContent = 'Klicks auf Songrequest: AUS'; srClickBtn.classList.remove('active');
+    }
     seFrame.style.pointerEvents = seClick ? 'auto' : 'none';
-    seClickBtn.textContent = seClick ? 'SE-Klicks: AN (Player bedienbar)' : 'SE-Klicks: AUS';
+    seClickBtn.textContent = seClick ? 'Klicks auf Overlay 1: AN' : 'Klicks auf Overlay 1: AUS';
     seClickBtn.classList.toggle('active', seClick);
     updateDragSurface();
   };
 
+  srClickBtn.onclick = () => {
+    srClick = !srClick;
+    if (srClick) {
+      seClick = false; seFrame.style.pointerEvents = 'none';
+      seClickBtn.textContent = 'Klicks auf Overlay 1: AUS'; seClickBtn.classList.remove('active');
+    }
+    srFrame.style.pointerEvents = srClick ? 'auto' : 'none';
+    srClickBtn.textContent = srClick ? 'Klicks auf Songrequest: AN' : 'Klicks auf Songrequest: AUS';
+    srClickBtn.classList.toggle('active', srClick);
+    updateDragSurface();
+  };
   layerBtn.onclick = () => { ovTop = !ovTop; updateLayers(); triggerSave(); };
   function updateLayers() {
     seFrame.style.zIndex = ovTop ? '2' : '1';
     vdoWrapper.style.zIndex = ovTop ? '1' : '2';
+    srFrame.style.zIndex = '3';
     layerBtn.textContent = ovTop ? 'Ebene: Overlay OBEN' : 'Ebene: iPad OBEN';
   }
 
@@ -178,36 +224,21 @@
     update();
   });
 
-  window.step = (id, d) => {
-    const e = document.getElementById(id);
-    e.value = parseFloat(e.value) + d;
-    update();
-  };
+  window.step = (id, d) => { const e = document.getElementById(id); e.value = parseFloat(e.value) + d; update(); };
 
   function update() {
-    const seSc = document.getElementById('seScale').value;
-    const seX = document.getElementById('seX').value;
-    const seY = document.getElementById('seY').value;
-    const sc = document.getElementById('scale').value;
-    const x = document.getElementById('posX').value;
-    const y = document.getElementById('posY').value;
-    const t = document.getElementById('cTop').value;
-    const r = document.getElementById('cRight').value;
-    const b = document.getElementById('cBottom').value;
-    const l = document.getElementById('cLeft').value;
+    const seSc = document.getElementById('seScale').value, seX = document.getElementById('seX').value, seY = document.getElementById('seY').value;
+    const srSc = document.getElementById('srScale').value, srX = document.getElementById('srX').value, srY = document.getElementById('srY').value;
+    const sc = document.getElementById('scale').value, x = document.getElementById('posX').value, y = document.getElementById('posY').value;
+    const t = document.getElementById('cTop').value, r = document.getElementById('cRight').value, b = document.getElementById('cBottom').value, l = document.getElementById('cLeft').value;
 
-    document.getElementById('seScaleVal').textContent = seSc + '%';
-    document.getElementById('seXVal').textContent = seX + 'px';
-    document.getElementById('seYVal').textContent = seY + 'px';
-    document.getElementById('scaleVal').textContent = sc + '%';
-    document.getElementById('posXVal').textContent = x + 'px';
-    document.getElementById('posYVal').textContent = y + 'px';
-    document.getElementById('cTopVal').textContent = t + '%';
-    document.getElementById('cRightVal').textContent = r + '%';
-    document.getElementById('cBottomVal').textContent = b + '%';
-    document.getElementById('cLeftVal').textContent = l + '%';
+    document.getElementById('seScaleVal').textContent = seSc + '%'; document.getElementById('seXVal').textContent = seX + 'px'; document.getElementById('seYVal').textContent = seY + 'px';
+    document.getElementById('srScaleVal').textContent = srSc + '%'; document.getElementById('srXVal').textContent = srX + 'px'; document.getElementById('srYVal').textContent = srY + 'px';
+    document.getElementById('scaleVal').textContent = sc + '%'; document.getElementById('posXVal').textContent = x + 'px'; document.getElementById('posYVal').textContent = y + 'px';
+    document.getElementById('cTopVal').textContent = t + '%'; document.getElementById('cRightVal').textContent = r + '%'; document.getElementById('cBottomVal').textContent = b + '%'; document.getElementById('cLeftVal').textContent = l + '%';
 
     seFrame.style.transform = `translate(${seX}px, ${seY}px) scale(${seSc / 100})`;
+    srFrame.style.transform = `translate(${srX}px, ${srY}px) scale(${srSc / 100})`;
     vdoWrapper.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rot}deg) scale(${sc / 100})`;
     vdoFrame.style.clipPath = `inset(${t}% ${r}% ${b}% ${l}%)`;
     triggerSave();
@@ -216,8 +247,7 @@
   let drag = false, sx = 0, sy = 0, ix = 0, iy = 0;
   dragSurface.addEventListener('pointerdown', e => {
     drag = true; sx = e.clientX; sy = e.clientY;
-    ix = parseFloat(document.getElementById('posX').value);
-    iy = parseFloat(document.getElementById('posY').value);
+    ix = parseFloat(document.getElementById('posX').value); iy = parseFloat(document.getElementById('posY').value);
     dragSurface.setPointerCapture(e.pointerId);
   });
   dragSurface.addEventListener('pointermove', e => {
@@ -231,26 +261,30 @@
 
   document.getElementById('loadVdoBtn').onclick = () => { vdoFrame.src = document.getElementById('vdoUrl').value.trim() || DEFAULT_VDO; triggerSave(); };
   document.getElementById('loadSeBtn').onclick = () => { seFrame.src = document.getElementById('seUrl').value.trim() || DEFAULT_SE; triggerSave(); };
+  document.getElementById('loadSrBtn').onclick = () => { srFrame.src = document.getElementById('srUrl').value.trim(); triggerSave(); };
 
   function triggerSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
-        const d = { vdo: document.getElementById('vdoUrl').value, se: document.getElementById('seUrl').value, rot, ovTop };
+        const d = { vdo: document.getElementById('vdoUrl').value, se: document.getElementById('seUrl').value, sr: document.getElementById('srUrl').value, rot, ovTop };
         ids.forEach(id => d[id] = document.getElementById(id).value);
-        localStorage.setItem('proStudioV7', JSON.stringify(d));
+        localStorage.setItem('proStudioV8', JSON.stringify(d));
       } catch (e) {}
     }, 400);
   }
 
   window.onload = () => {
-    document.getElementById('seScale').value = calcAutoSeScale();
+    const auto = calcAutoScale();
+    document.getElementById('seScale').value = auto;
+    document.getElementById('srScale').value = auto;
     try {
-      const raw = localStorage.getItem('proStudioV7');
+      const raw = localStorage.getItem('proStudioV8');
       if (raw) {
         const d = JSON.parse(raw);
         if (d.vdo) document.getElementById('vdoUrl').value = d.vdo;
         if (d.se) document.getElementById('seUrl').value = d.se;
+        if (d.sr) document.getElementById('srUrl').value = d.sr;
         if (d.rot !== undefined) rot = d.rot;
         if (d.ovTop !== undefined) ovTop = d.ovTop;
         ids.forEach(id => { if (d[id] !== undefined) document.getElementById(id).value = d[id]; });
@@ -260,14 +294,14 @@
     const q = new URLSearchParams(window.location.search);
     if (q.has('vdo')) document.getElementById('vdoUrl').value = q.get('vdo');
     if (q.has('se')) document.getElementById('seUrl').value = q.get('se');
+    if (q.has('sr')) document.getElementById('srUrl').value = q.get('sr');
     if (q.has('rot')) rot = parseInt(q.get('rot'));
     if (q.has('ovTop')) ovTop = q.get('ovTop') === '1';
     ids.forEach(id => { if (q.has(id)) document.getElementById(id).value = q.get(id); });
 
     if (q.get('live') === '1') {
       document.getElementById('topBar').style.display = 'none';
-      ipadMenu.classList.remove('open');
-      seMenu.classList.remove('open');
+      [ipadMenu, seMenu, srMenu].forEach(m => m.classList.remove('open'));
       dragSurface.classList.add('hidden');
     }
 
@@ -276,6 +310,8 @@
     update();
     vdoFrame.src = document.getElementById('vdoUrl').value.trim() || DEFAULT_VDO;
     seFrame.src = document.getElementById('seUrl').value.trim() || DEFAULT_SE;
+    const srVal = document.getElementById('srUrl').value.trim();
+    if (srVal) srFrame.src = srVal;
   };
   ids.forEach(id => document.getElementById(id).oninput = update);
 </script>
