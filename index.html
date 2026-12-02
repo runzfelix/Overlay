@@ -13,9 +13,10 @@
   #seFrame { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; border: none; pointer-events: none; z-index: 2; }
   #dragSurface { position: absolute; inset: 0; z-index: 5; touch-action: none; border: 3px dashed rgba(0, 230, 118, 0.45); }
   #dragSurface.hidden { display: none; }
-  #topBar { position: fixed; top: 12px; left: 12px; display: flex; gap: 8px; z-index: 99999; }
+  #topBar { position: fixed; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 8px; z-index: 99999; }
   .pill-btn { background: rgba(18, 20, 26, 0.92); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 600; }
   .pill-btn.active { border-color: #00e676; color: #00e676; }
+  .pill-btn.copy { background: #00e676; color: #000; border-color: #00e676; font-weight: 700; }
   .panel { display: none; position: fixed; top: 58px; left: 12px; width: 320px; max-height: calc(100vh - 75px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgba(18, 20, 26, 0.95); color: #fff; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); z-index: 99998; font-size: 12px; }
   .panel.open { display: block; }
   .sec { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
@@ -32,7 +33,6 @@
   .s-box { display: flex; align-items: center; gap: 6px; }
   .s-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #444; background: #222; color: #fff; font-weight: bold; font-size: 15px; }
   input[type="range"] { flex: 1; accent-color: #00e676; height: 24px; }
-  .hint { font-size: 11px; color: #9ca3af; line-height: 1.4; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -45,9 +45,9 @@
 <div id="topBar">
   <button class="pill-btn active" id="btnIpadMenu">📱 iPad-Menü</button>
   <button class="pill-btn" id="btnSeMenu">🎨 SE-Menü</button>
+  <button class="pill-btn copy" id="copyLiveBtn">🔗 Stream-Link kopieren</button>
 </div>
 
-<!-- MENÜ 1: NUR IPAD / SCHACHBRETT -->
 <div class="panel open" id="ipadMenu">
   <div class="sec">
     <div class="title">VDO.Ninja Link (iPad)</div>
@@ -75,7 +75,6 @@
   </div>
 </div>
 
-<!-- MENÜ 2: NUR STREAMELEMENTS OVERLAY -->
 <div class="panel" id="seMenu">
   <div class="sec">
     <div class="title">StreamElements Overlay Link</div>
@@ -93,7 +92,6 @@
     <div class="title">Ebenen & Songrequest-Ton</div>
     <button class="btn full" id="layerBtn">Ebene: Overlay OBEN</button>
     <button class="btn full" id="seClickBtn">SE-Klicks: AUS</button>
-    <div class="hint">Für Songrequest-Ton: Schalte „SE-Klicks: AN“ ein und tippe direkt auf den Player im Overlay, um den Ton in Safari zu starten.</div>
   </div>
 </div>
 <script>
@@ -134,6 +132,22 @@
     btnSeMenu.classList.toggle('active', !isOpen);
     btnIpadMenu.classList.remove('active');
     updateDragSurface();
+  };
+
+  document.getElementById('copyLiveBtn').onclick = () => {
+    const p = new URLSearchParams();
+    p.set('live', '1');
+    p.set('vdo', document.getElementById('vdoUrl').value.trim());
+    p.set('se', document.getElementById('seUrl').value.trim());
+    p.set('rot', rot);
+    p.set('ovTop', ovTop ? '1' : '0');
+    ids.forEach(id => p.set(id, document.getElementById(id).value));
+    const shareUrl = window.location.origin + window.location.pathname + '?' + p.toString();
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      const btn = document.getElementById('copyLiveBtn');
+      btn.textContent = '✅ Link kopiert!';
+      setTimeout(() => btn.textContent = '🔗 Stream-Link kopieren', 2500);
+    });
   };
 
   document.getElementById('autoFitBtn').onclick = () => {
@@ -215,14 +229,8 @@
   dragSurface.addEventListener('pointerup', () => drag = false);
   dragSurface.addEventListener('pointercancel', () => drag = false);
 
-  document.getElementById('loadVdoBtn').onclick = () => {
-    vdoFrame.src = document.getElementById('vdoUrl').value.trim() || DEFAULT_VDO;
-    triggerSave();
-  };
-  document.getElementById('loadSeBtn').onclick = () => {
-    seFrame.src = document.getElementById('seUrl').value.trim() || DEFAULT_SE;
-    triggerSave();
-  };
+  document.getElementById('loadVdoBtn').onclick = () => { vdoFrame.src = document.getElementById('vdoUrl').value.trim() || DEFAULT_VDO; triggerSave(); };
+  document.getElementById('loadSeBtn').onclick = () => { seFrame.src = document.getElementById('seUrl').value.trim() || DEFAULT_SE; triggerSave(); };
 
   function triggerSave() {
     clearTimeout(saveTimer);
@@ -230,7 +238,7 @@
       try {
         const d = { vdo: document.getElementById('vdoUrl').value, se: document.getElementById('seUrl').value, rot, ovTop };
         ids.forEach(id => d[id] = document.getElementById(id).value);
-        localStorage.setItem('proStudioV6', JSON.stringify(d));
+        localStorage.setItem('proStudioV7', JSON.stringify(d));
       } catch (e) {}
     }, 400);
   }
@@ -238,7 +246,7 @@
   window.onload = () => {
     document.getElementById('seScale').value = calcAutoSeScale();
     try {
-      const raw = localStorage.getItem('proStudioV6');
+      const raw = localStorage.getItem('proStudioV7');
       if (raw) {
         const d = JSON.parse(raw);
         if (d.vdo) document.getElementById('vdoUrl').value = d.vdo;
@@ -248,6 +256,21 @@
         ids.forEach(id => { if (d[id] !== undefined) document.getElementById(id).value = d[id]; });
       }
     } catch (e) {}
+
+    const q = new URLSearchParams(window.location.search);
+    if (q.has('vdo')) document.getElementById('vdoUrl').value = q.get('vdo');
+    if (q.has('se')) document.getElementById('seUrl').value = q.get('se');
+    if (q.has('rot')) rot = parseInt(q.get('rot'));
+    if (q.has('ovTop')) ovTop = q.get('ovTop') === '1';
+    ids.forEach(id => { if (q.has(id)) document.getElementById(id).value = q.get(id); });
+
+    if (q.get('live') === '1') {
+      document.getElementById('topBar').style.display = 'none';
+      ipadMenu.classList.remove('open');
+      seMenu.classList.remove('open');
+      dragSurface.classList.add('hidden');
+    }
+
     document.querySelectorAll('.rot-btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.rot) === rot));
     updateLayers();
     update();
