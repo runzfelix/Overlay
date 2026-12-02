@@ -10,13 +10,14 @@
   #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #000; }
   #vdoWrapper { position: absolute; top: 50%; left: 50%; width: 100vh; height: 100vw; transform-origin: center center; z-index: 1; }
   #vdoFrame { width: 100%; height: 100%; border: none; pointer-events: none; }
-  #seFrame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; pointer-events: none; z-index: 2; }
+  #seFrame { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; border: none; pointer-events: none; z-index: 2; }
   #dragSurface { position: absolute; inset: 0; z-index: 5; touch-action: none; border: 3px dashed rgba(0, 230, 118, 0.45); }
   #dragSurface.hidden { display: none; }
   #topBar { position: fixed; top: 12px; left: 12px; display: flex; gap: 8px; z-index: 99999; }
-  .pill-btn { background: rgba(18, 20, 26, 0.9); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 9px 15px; font-size: 13px; font-weight: 600; }
+  .pill-btn { background: rgba(18, 20, 26, 0.92); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 600; }
   .pill-btn.active { border-color: #00e676; color: #00e676; }
-  #controls { position: fixed; top: 58px; left: 12px; width: 320px; max-height: calc(100vh - 75px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgba(18, 20, 26, 0.95); color: #fff; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); z-index: 99998; font-size: 12px; }
+  .panel { display: none; position: fixed; top: 58px; left: 12px; width: 320px; max-height: calc(100vh - 75px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgba(18, 20, 26, 0.95); color: #fff; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); z-index: 99998; font-size: 12px; }
+  .panel.open { display: block; }
   .sec { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
   .sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
   .title { font-size: 10px; text-transform: uppercase; color: #9ca3af; margin-bottom: 6px; font-weight: 700; }
@@ -31,112 +32,123 @@
   .s-box { display: flex; align-items: center; gap: 6px; }
   .s-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #444; background: #222; color: #fff; font-weight: bold; font-size: 15px; }
   input[type="range"] { flex: 1; accent-color: #00e676; height: 24px; }
+  .hint { font-size: 11px; color: #9ca3af; line-height: 1.4; margin-top: 6px; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="vdoWrapper">
-    <iframe id="vdoFrame" allow="autoplay; camera; microphone; display-capture; fullscreen"></iframe>
-  </div>
+  <div id="vdoWrapper"><iframe id="vdoFrame" allow="autoplay; camera; microphone; display-capture; fullscreen"></iframe></div>
   <iframe id="seFrame" allow="autoplay; encrypted-media; fullscreen"></iframe>
   <div id="dragSurface"></div>
 </div>
 
 <div id="topBar">
-  <button class="pill-btn" id="toggleMenuBtn">🎛️ Menü</button>
-  <button class="pill-btn" id="audioBtn">🔊 Songrequest-Ton</button>
+  <button class="pill-btn active" id="btnIpadMenu">📱 iPad-Menü</button>
+  <button class="pill-btn" id="btnSeMenu">🎨 SE-Menü</button>
 </div>
 
-<div id="controls">
+<!-- MENÜ 1: NUR IPAD / SCHACHBRETT -->
+<div class="panel open" id="ipadMenu">
   <div class="sec">
-    <div class="title">Links</div>
+    <div class="title">VDO.Ninja Link (iPad)</div>
     <input type="text" id="vdoUrl" value="https://vdo.ninja">
-    <input type="text" id="seUrl" value="https://streamelements.com">
-    <button class="btn primary full" id="loadBtn">Links neu laden</button>
+    <button class="btn primary full" id="loadVdoBtn">iPad-Bild neu laden</button>
   </div>
-
   <div class="sec">
-    <div class="title">Drehung & Größe (oder mit Finger ziehen)</div>
+    <div class="title">Drehung & Position (oder mit Finger ziehen)</div>
     <div class="grid4">
       <button class="btn rot-btn active" data-rot="-90">-90°</button>
       <button class="btn rot-btn" data-rot="0">0°</button>
       <button class="btn rot-btn" data-rot="90">+90°</button>
       <button class="btn rot-btn" data-rot="180">180°</button>
     </div>
-    <div class="row">
-      <div class="row-top"><span>Zoom</span><span class="val" id="scaleVal">100%</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('scale',-2)">-</button><input type="range" id="scale" min="20" max="200" value="100"><button class="s-btn" onclick="step('scale',2)">+</button></div>
-    </div>
-    <div class="row">
-      <div class="row-top"><span>Links / Rechts (X)</span><span class="val" id="posXVal">0px</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('posX',-5)">-</button><input type="range" id="posX" min="-800" max="800" value="0"><button class="s-btn" onclick="step('posX',5)">+</button></div>
-    </div>
-    <div class="row">
-      <div class="row-top"><span>Oben / Unten (Y)</span><span class="val" id="posYVal">0px</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('posY',-5)">-</button><input type="range" id="posY" min="-800" max="800" value="0"><button class="s-btn" onclick="step('posY',5)">+</button></div>
-    </div>
+    <div class="row"><div class="row-top"><span>Zoom</span><span class="val" id="scaleVal">50%</span></div><div class="s-box"><button class="s-btn" onclick="step('scale',-1)">-</button><input type="range" id="scale" min="15" max="180" value="50"><button class="s-btn" onclick="step('scale',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Links / Rechts (X)</span><span class="val" id="posXVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('posX',-5)">-</button><input type="range" id="posX" min="-800" max="800" value="0"><button class="s-btn" onclick="step('posX',5)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Oben / Unten (Y)</span><span class="val" id="posYVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('posY',-5)">-</button><input type="range" id="posY" min="-800" max="800" value="0"><button class="s-btn" onclick="step('posY',5)">+</button></div></div>
   </div>
-
   <div class="sec">
     <div class="title">Ränder abschneiden</div>
-    <div class="row">
-      <div class="row-top"><span>Oben</span><span class="val" id="cTopVal">0%</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('cTop',-1)">-</button><input type="range" id="cTop" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cTop',1)">+</button></div>
-    </div>
-    <div class="row">
-      <div class="row-top"><span>Rechts</span><span class="val" id="cRightVal">0%</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('cRight',-1)">-</button><input type="range" id="cRight" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cRight',1)">+</button></div>
-    </div>
-    <div class="row">
-      <div class="row-top"><span>Unten</span><span class="val" id="cBottomVal">0%</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('cBottom',-1)">-</button><input type="range" id="cBottom" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cBottom',1)">+</button></div>
-    </div>
-    <div class="row">
-      <div class="row-top"><span>Links</span><span class="val" id="cLeftVal">0%</span></div>
-      <div class="s-box"><button class="s-btn" onclick="step('cLeft',-1)">-</button><input type="range" id="cLeft" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cLeft',1)">+</button></div>
-    </div>
+    <div class="row"><div class="row-top"><span>Oben</span><span class="val" id="cTopVal">0%</span></div><div class="s-box"><button class="s-btn" onclick="step('cTop',-1)">-</button><input type="range" id="cTop" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cTop',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Rechts</span><span class="val" id="cRightVal">0%</span></div><div class="s-box"><button class="s-btn" onclick="step('cRight',-1)">-</button><input type="range" id="cRight" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cRight',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Unten</span><span class="val" id="cBottomVal">0%</span></div><div class="s-box"><button class="s-btn" onclick="step('cBottom',-1)">-</button><input type="range" id="cBottom" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cBottom',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Links</span><span class="val" id="cLeftVal">0%</span></div><div class="s-box"><button class="s-btn" onclick="step('cLeft',-1)">-</button><input type="range" id="cLeft" min="0" max="80" step="0.5" value="0"><button class="s-btn" onclick="step('cLeft',1)">+</button></div></div>
   </div>
+</div>
 
+<!-- MENÜ 2: NUR STREAMELEMENTS OVERLAY -->
+<div class="panel" id="seMenu">
   <div class="sec">
+    <div class="title">StreamElements Overlay Link</div>
+    <input type="text" id="seUrl" value="https://streamelements.com">
+    <button class="btn primary full" id="loadSeBtn">Overlay neu laden</button>
+  </div>
+  <div class="sec">
+    <div class="title">Overlay Größe & Position</div>
+    <div class="row"><div class="row-top"><span>Overlay Zoom</span><span class="val" id="seScaleVal">60%</span></div><div class="s-box"><button class="s-btn" onclick="step('seScale',-1)">-</button><input type="range" id="seScale" min="30" max="120" step="0.5" value="60"><button class="s-btn" onclick="step('seScale',1)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Overlay Links / Rechts</span><span class="val" id="seXVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('seX',-5)">-</button><input type="range" id="seX" min="-500" max="500" value="0"><button class="s-btn" onclick="step('seX',5)">+</button></div></div>
+    <div class="row"><div class="row-top"><span>Overlay Oben / Unten</span><span class="val" id="seYVal">0px</span></div><div class="s-box"><button class="s-btn" onclick="step('seY',-5)">-</button><input type="range" id="seY" min="-500" max="500" value="0"><button class="s-btn" onclick="step('seY',5)">+</button></div></div>
+    <button class="btn full" id="autoFitBtn">Automatisch an iPad anpassen</button>
+  </div>
+  <div class="sec">
+    <div class="title">Ebenen & Songrequest-Ton</div>
     <button class="btn full" id="layerBtn">Ebene: Overlay OBEN</button>
-    <button class="btn full" id="seClickBtn">SE-Klicks: AUS (für Songrequest)</button>
-    <button class="btn full" id="resetBtn" style="color:#ff6b6b;">Alles zurücksetzen</button>
+    <button class="btn full" id="seClickBtn">SE-Klicks: AUS</button>
+    <div class="hint">Für Songrequest-Ton: Schalte „SE-Klicks: AN“ ein und tippe direkt auf den Player im Overlay, um den Ton in Safari zu starten.</div>
   </div>
 </div>
 <script>
   const DEFAULT_VDO = "https://vdo.ninja";
   const DEFAULT_SE = "https://streamelements.com";
 
-  const controls = document.getElementById('controls');
+  const ipadMenu = document.getElementById('ipadMenu'), seMenu = document.getElementById('seMenu');
+  const btnIpadMenu = document.getElementById('btnIpadMenu'), btnSeMenu = document.getElementById('btnSeMenu');
   const dragSurface = document.getElementById('dragSurface');
-  const vdoWrapper = document.getElementById('vdoWrapper');
-  const vdoFrame = document.getElementById('vdoFrame');
-  const seFrame = document.getElementById('seFrame');
-  const layerBtn = document.getElementById('layerBtn');
-  const seClickBtn = document.getElementById('seClickBtn');
-  const audioBtn = document.getElementById('audioBtn');
-  const ids = ['scale','posX','posY','cTop','cRight','cBottom','cLeft'];
+  const vdoWrapper = document.getElementById('vdoWrapper'), vdoFrame = document.getElementById('vdoFrame'), seFrame = document.getElementById('seFrame');
+  const layerBtn = document.getElementById('layerBtn'), seClickBtn = document.getElementById('seClickBtn');
+
+  const ids = ['seScale','seX','seY','scale','posX','posY','cTop','cRight','cBottom','cLeft'];
   let rot = -90, ovTop = true, seClick = false, saveTimer = null;
 
-  document.getElementById('toggleMenuBtn').onclick = () => {
-    const show = controls.style.display === 'none';
-    controls.style.display = show ? 'block' : 'none';
-    dragSurface.classList.toggle('hidden', !show || seClick);
+  function calcAutoSeScale() {
+    return Math.round(Math.min(window.innerWidth / 1920, window.innerHeight / 1080) * 1000) / 10;
+  }
+
+  function updateDragSurface() {
+    const anyMenuOpen = ipadMenu.classList.contains('open') || seMenu.classList.contains('open');
+    dragSurface.classList.toggle('hidden', !anyMenuOpen || seClick);
+  }
+
+  btnIpadMenu.onclick = () => {
+    const isOpen = ipadMenu.classList.contains('open');
+    ipadMenu.classList.toggle('open', !isOpen);
+    seMenu.classList.remove('open');
+    btnIpadMenu.classList.toggle('active', !isOpen);
+    btnSeMenu.classList.remove('active');
+    updateDragSurface();
   };
 
-  audioBtn.onclick = () => {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) new AC().resume();
-    audioBtn.textContent = '🔊 Ton aktiv';
-    audioBtn.classList.add('active');
+  btnSeMenu.onclick = () => {
+    const isOpen = seMenu.classList.contains('open');
+    seMenu.classList.toggle('open', !isOpen);
+    ipadMenu.classList.remove('open');
+    btnSeMenu.classList.toggle('active', !isOpen);
+    btnIpadMenu.classList.remove('active');
+    updateDragSurface();
+  };
+
+  document.getElementById('autoFitBtn').onclick = () => {
+    document.getElementById('seScale').value = calcAutoSeScale();
+    document.getElementById('seX').value = 0;
+    document.getElementById('seY').value = 0;
+    update();
   };
 
   seClickBtn.onclick = () => {
     seClick = !seClick;
     seFrame.style.pointerEvents = seClick ? 'auto' : 'none';
-    dragSurface.classList.toggle('hidden', seClick || controls.style.display === 'none');
-    seClickBtn.textContent = seClick ? 'SE-Klicks: AN' : 'SE-Klicks: AUS (für Songrequest)';
+    seClickBtn.textContent = seClick ? 'SE-Klicks: AN (Player bedienbar)' : 'SE-Klicks: AUS';
     seClickBtn.classList.toggle('active', seClick);
+    updateDragSurface();
   };
 
   layerBtn.onclick = () => { ovTop = !ovTop; updateLayers(); triggerSave(); };
@@ -159,6 +171,9 @@
   };
 
   function update() {
+    const seSc = document.getElementById('seScale').value;
+    const seX = document.getElementById('seX').value;
+    const seY = document.getElementById('seY').value;
     const sc = document.getElementById('scale').value;
     const x = document.getElementById('posX').value;
     const y = document.getElementById('posY').value;
@@ -167,6 +182,9 @@
     const b = document.getElementById('cBottom').value;
     const l = document.getElementById('cLeft').value;
 
+    document.getElementById('seScaleVal').textContent = seSc + '%';
+    document.getElementById('seXVal').textContent = seX + 'px';
+    document.getElementById('seYVal').textContent = seY + 'px';
     document.getElementById('scaleVal').textContent = sc + '%';
     document.getElementById('posXVal').textContent = x + 'px';
     document.getElementById('posYVal').textContent = y + 'px';
@@ -175,6 +193,7 @@
     document.getElementById('cBottomVal').textContent = b + '%';
     document.getElementById('cLeftVal').textContent = l + '%';
 
+    seFrame.style.transform = `translate(${seX}px, ${seY}px) scale(${seSc / 100})`;
     vdoWrapper.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rot}deg) scale(${sc / 100})`;
     vdoFrame.style.clipPath = `inset(${t}% ${r}% ${b}% ${l}%)`;
     triggerSave();
@@ -196,20 +215,13 @@
   dragSurface.addEventListener('pointerup', () => drag = false);
   dragSurface.addEventListener('pointercancel', () => drag = false);
 
-  document.getElementById('loadBtn').onclick = () => {
-    const v = document.getElementById('vdoUrl').value.trim() || DEFAULT_VDO;
-    const s = document.getElementById('seUrl').value.trim() || DEFAULT_SE;
-    vdoFrame.src = v;
-    seFrame.src = s;
+  document.getElementById('loadVdoBtn').onclick = () => {
+    vdoFrame.src = document.getElementById('vdoUrl').value.trim() || DEFAULT_VDO;
     triggerSave();
   };
-
-  document.getElementById('resetBtn').onclick = () => {
-    rot = -90;
-    document.getElementById('scale').value = 100;
-    ['posX','posY','cTop','cRight','cBottom','cLeft'].forEach(id => document.getElementById(id).value = 0);
-    document.querySelectorAll('.rot-btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.rot) === rot));
-    update();
+  document.getElementById('loadSeBtn').onclick = () => {
+    seFrame.src = document.getElementById('seUrl').value.trim() || DEFAULT_SE;
+    triggerSave();
   };
 
   function triggerSave() {
@@ -218,14 +230,15 @@
       try {
         const d = { vdo: document.getElementById('vdoUrl').value, se: document.getElementById('seUrl').value, rot, ovTop };
         ids.forEach(id => d[id] = document.getElementById(id).value);
-        localStorage.setItem('proStudioV4', JSON.stringify(d));
+        localStorage.setItem('proStudioV6', JSON.stringify(d));
       } catch (e) {}
     }, 400);
   }
 
   window.onload = () => {
+    document.getElementById('seScale').value = calcAutoSeScale();
     try {
-      const raw = localStorage.getItem('proStudioV4');
+      const raw = localStorage.getItem('proStudioV6');
       if (raw) {
         const d = JSON.parse(raw);
         if (d.vdo) document.getElementById('vdoUrl').value = d.vdo;
